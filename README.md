@@ -2,7 +2,7 @@
 
 Comparative benchmarking and clinical risk stratification suite implementing 15 classical ML, deep temporal, survival analysis, and stacked ensemble models on the Apollo Hospitals CKD cohort (`mansoordaku/ckdisease`).
 
-**Live Demo:** [Launch Interactive Dashboard](https://YOUR-STREAMLIT-APP-URL.streamlit.app) *(replace with your deployed Streamlit Community Cloud URL after connecting this repository)*
+**Live Demo:** [Launch Interactive Dashboard](https://ckd-progression-prediction.streamlit.app)
 
 ---
 
