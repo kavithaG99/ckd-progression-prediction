@@ -67,7 +67,7 @@ Every preprocessing step—MICE imputation (`IterativeImputer`), 1.5x IQR Winsor
     ├── results_table1.csv     # Saved benchmark table
     ├── oof_predictions.npz    # Out-of-fold probability & survival risk arrays
     ├── figures/               # High-DPI benchmark, calibration, SHAP & KM figures
-    └── models/                # Serialized preprocessor, XGBoost, Transformer, DeepSurv & meta-learner
+    └── models/                # Saved XGBoost, Transformer, DeepSurv & meta-learner weights
 ```
 
 ---
@@ -86,15 +86,6 @@ python main.py
 # Recompute Table 1 and regenerate figures without retraining
 python main.py --plots-only
 ```
-
-## Deploying the Live Demo (Streamlit Community Cloud)
-
-Because the trained model checkpoints and out-of-fold evaluation artifacts (`outputs/`, ~1.8 MB total) are committed alongside the source code, the web interface boots immediately without retraining on cloud hardware:
-
-1. Push this repository to GitHub.
-2. Open [share.streamlit.io](https://share.streamlit.io), select **New app**, and pick this repository and branch.
-3. Set **Main file path** to `app.py` and click **Deploy**.
-4. Copy the generated `https://<app-name>.streamlit.app` URL into the **Live Demo** link at the top of this `README.md`.
 
 ## Reference
 
