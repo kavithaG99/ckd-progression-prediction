@@ -287,11 +287,16 @@ def _fit_and_save_deployable_artifacts(
     _, _, trf_model = train_predict_transformer(fold_full, seed=seed)
     _, _, _, ds_model = train_predict_deepsurv(fold_full, seed=seed)
 
-    with open(MODELS_DIR / "preprocessor.pkl", "wb") as f:
-        pickle.dump(prep, f)
     xgb_model.save_model(str(MODELS_DIR / "xgboost.json"))
-    with open(MODELS_DIR / "stacked_meta.pkl", "wb") as f:
-        pickle.dump(stacked_meta, f)
+    with open(MODELS_DIR / "stacked_meta.json", "w", encoding="utf-8") as f:
+        json.dump(
+            {
+                "coef": stacked_meta.coef_.tolist(),
+                "intercept": stacked_meta.intercept_.tolist(),
+            },
+            f,
+            indent=2,
+        )
 
     torch.save(
         {

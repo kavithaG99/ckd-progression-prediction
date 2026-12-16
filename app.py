@@ -7,20 +7,21 @@ Run locally:
 from __future__ import annotations
 
 import json
-import pickle
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 import torch
 import xgboost as xgb
-from scipy.special import logit
+from scipy.special import expit, logit
 from sklearn.calibration import calibration_curve
 from sklearn.metrics import precision_recall_curve, roc_curve
 
-from src.config import FIGURES_DIR, MODELS_DIR, OUTPUT_DIR
+from src.config import FIGURES_DIR, MODELS_DIR, OUTPUT_DIR, RANDOM_SEED
+from src.data_loader import load_ckd_cohort
 from src.models_dl import ClinicalTransformerNet
 from src.models_survival import DeepSurvNet
+from src.preprocessing import UnifiedCKDPreprocessor
 
 
 # ---------------------------------------------------------------------------
@@ -230,12 +231,14 @@ def load_artifacts():
 
     with open(OUTPUT_DIR / "thresholds.json", "r", encoding="utf-8") as f:
         thresholds = json.load(f)
-    with open(MODELS_DIR / "preprocessor.pkl", "rb") as f:
-        prep = pickle.load(f)
+
+    cohort = load_ckd_cohort()
+    prep = UnifiedCKDPreprocessor(random_state=RANDOM_SEED).fit(cohort.X)
+
     xgb_model = xgb.XGBClassifier()
     xgb_model.load_model(str(MODELS_DIR / "xgboost.json"))
-    with open(MODELS_DIR / "stacked_meta.pkl", "rb") as f:
-        stacked_meta = pickle.load(f)
+    with open(MODELS_DIR / "stacked_meta.json", "r", encoding="utf-8") as f:
+        stacked_meta = json.load(f)
     with open(MODELS_DIR / "feature_defaults.json", "r", encoding="utf-8") as f:
         defaults = json.load(f)
 
@@ -697,7 +700,9 @@ elif section == "Patient Risk Assessment":
     p1 = float(np.clip(trf_prob, 1e-3, 1.0 - 1e-3))
     p2 = float(np.clip(xgb_prob, 1e-3, 1.0 - 1e-3))
     z_meta = np.array([[p1, float(logit(p1)) / 4.0, p2, float(logit(p2)) / 4.0]])
-    stacked_prob = float(stacked_meta.predict_proba(z_meta)[0, 1])
+    coef = np.asarray(stacked_meta["coef"], dtype=float)
+    intercept = np.asarray(stacked_meta["intercept"], dtype=float)
+    stacked_prob = float(expit(z_meta @ coef.T + intercept)[0, 0])
     thr = float(thresholds.get("Stacked Ensemble", 0.35))
 
     if stacked_prob >= thr:

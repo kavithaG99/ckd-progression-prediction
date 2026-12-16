@@ -166,14 +166,15 @@ def generate_all_figures(
     saved_paths.append(p5)
 
     # Figure 6: Native XGBoost TreeSHAP Attribution
-    if (MODELS_DIR / "xgboost.json").exists() and (MODELS_DIR / "preprocessor.pkl").exists():
+    if (MODELS_DIR / "xgboost.json").exists():
         import xgboost as xgb
+        from src.config import RANDOM_SEED
+        from src.preprocessing import UnifiedCKDPreprocessor
 
-        with open(MODELS_DIR / "preprocessor.pkl", "rb") as f:
-            prep = pickle.load(f)
+        cohort = load_ckd_cohort()
+        prep = UnifiedCKDPreprocessor(random_state=RANDOM_SEED).fit(cohort.X)
         xgb_model = xgb.XGBClassifier()
         xgb_model.load_model(str(MODELS_DIR / "xgboost.json"))
-        cohort = load_ckd_cohort()
         X_mat, mask, _ = prep.transform(cohort.X)
         mask_names = [f"miss_{c}" for c in (prep.num_cols + prep.cat_cols)]
         full_names = list(prep.feature_names_) + mask_names
